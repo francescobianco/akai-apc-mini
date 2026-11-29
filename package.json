@@ -11,7 +11,9 @@
     "scroll": "node src/scroll.js",
     "piano": "node src/piano.js",
     "wave": "node src/wave.js",
-    "flip": "node src/flip.js"
+    "flip": "node src/flip.js",
+    "snake": "node src/snake.js",
+    "butterfly": "node src/butterfly.js"
   },
   "repository": {
     "type": "git",

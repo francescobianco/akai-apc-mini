@@ -139,3 +139,20 @@ La difficoltà cresce con i livelli:
 | 8+ | 8 | sporca | memoria 2 s | solo il minimo |
 
 Ogni disegno è sempre risolvibile; se finisci le mosse il disegno giusto lampeggia in rosso e riprovi il livello.
+
+## Snake affamato
+
+```sh
+npm run snake
+```
+
+Un serpente verde gira da solo sulla griglia. Tocca un pad (lampeggia giallo): il serpente diventa arancio e corre a prenderlo per la strada più breve; quando lo raggiunge diventa rosso, ti "mangia il dito" e si allunga. Più pad premuti vanno in coda e vengono mangiati partendo dal più vicino. Oltre i 20 pad di lunghezza il serpente ricomincia corto.
+
+## Farfalla
+
+```sh
+npm run butterfly
+node src/butterfly.js --speed 250   # battito più lento (ms per fotogramma)
+```
+
+Una farfalla rosa che sbatte le ali. Sul mk2 usa colori RGB personalizzati via SysEx, sul mk1 i colori della palette.

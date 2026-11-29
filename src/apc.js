@@ -21,6 +21,11 @@ const PROFILES = {
     buttonBlink: (note) => [0x90, note, 2],
     colors: { rosso: 5, verde: 21, blu: 45, bianco: 3, giallo: 13, viola: 53, arancio: 9, ciano: 37 },
     pressColor: 21,
+    // Colori RGB liberi con un solo SysEx: cells = [[pad, [r, g, b]], ...] con r/g/b 0..255.
+    padsRgb: (cells) => {
+      const data = cells.flatMap(([pad, rgb]) => [pad, pad, ...rgb.flatMap((v) => [v >> 7, v & 0x7f])]);
+      return [0xf0, 0x47, 0x7f, 0x4f, 0x24, data.length >> 7, data.length & 0x7f, ...data, 0xf7];
+    },
   },
   mk1: {
     name: 'APC mini (mk1)',
