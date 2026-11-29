@@ -15,7 +15,8 @@
     "snake": "node src/snake.js",
     "butterfly": "node src/butterfly.js",
     "ripple": "node src/ripple.js",
-    "face": "node src/face.js"
+    "face": "node src/face.js",
+    "frames": "node src/frames.js"
   },
   "repository": {
     "type": "git",

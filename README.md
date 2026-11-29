@@ -188,3 +188,29 @@ Una faccina che si modifica con i fader (solo mk2, usa colori RGB):
 | Master | luminosità |
 
 Tasti in basso: espressioni pronte (felice, triste, arrabbiato, sorpreso, assonnato, innamorato, perplesso, casuale). Shift = faccia casuale. Il terminale dà un nome all'espressione che hai creato.
+
+## Frame builder
+
+```sh
+npm run frames
+```
+
+Ogni fader è un ingrediente grafico e ogni combinazione genera un'immagine diversa (solo mk2, colori RGB):
+
+| Fader | Ingrediente |
+| ----- | ----------- |
+| 1 | colore di base |
+| 2 | ampiezza del gradiente (tinta unita … arcobaleno) |
+| 3 | direzione del gradiente (0°–360°) |
+| 4 | forma: lineare … radiale |
+| 5 | onde lungo il gradiente |
+| 6 | vortice a spirale |
+| 7 | simmetria a caleidoscopio (nessuna, 2, 4, 6, 8 spicchi) |
+| 8 | velocità di animazione (0 = ferma) |
+| Master | luminosità |
+
+- **Tasti in basso 1–4** – effetti: negativo, posterizza, scintille, pulsazione
+- **Tasti a destra** – 8 memorie: memoria vuota = salva, piena = richiama, Shift + memoria = sovrascrivi. Salvate in `frames.json`
+- **Shift** da solo – mix casuale
+
+Il terminale mostra un codice del frame: stessi fader ed effetti = stesso codice.
