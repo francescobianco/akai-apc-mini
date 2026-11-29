@@ -69,7 +69,15 @@ fila bassa:  C  D  E  F  G  A  B  C       ← tasti bianchi, il Do è rosso
 ```
 
 - **Shift** – pedale di risonanza (tienilo premuto)
-- **Master** – volume
+- **Fader 1** – pitch bend: al centro la nota è intonata, su/giù fino a un tono
+- **Fader 7** – volume del suonato dal vivo
+- **Fader 8** – volume del loop
+- **Master** – volume generale
 - **Tasti in basso 1 / 2** – ottava giù / su (±2), il LED si accende quando sei spostato
+- **Tasto in basso 7 (REC)** – registra un nuovo loop (sostituisce il precedente), lampeggia durante la registrazione
+- **Tasto in basso 8 (PLAY/STOP)** – chiude la registrazione e la mette in loop; poi ferma / riavvia il loop
+- **Colonna verde a destra** – indicatore di livello: sale a ogni nota e poi ridiscende
+
+Il loop registra note, pedale e pitch bend e suona su un campionatore separato, così puoi suonarci sopra dal vivo regolando i due volumi indipendentemente.
 
 I pad del mk2 non sono sensibili alla velocity, quindi tutte le note hanno la stessa intensità.
