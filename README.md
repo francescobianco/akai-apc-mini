@@ -43,3 +43,12 @@ Alla fine viene stampato un riepilogo con tutto ciò che non ha risposto; il pro
 | Fader 1–8 + Master  | CC 48–56        | 0–127         |
 
 Per i pad del mk2 la velocity della Note On sceglie il colore dalla palette e il canale MIDI la luminosità (canale 7 = 100%).
+
+## Testo scorrevole
+
+```sh
+npm run scroll                              # "TANCREDI"
+node src/scroll.js CIAO --speed 150 --color verde
+```
+
+Il testo (font alto 5 pad) scorre sulle 5 file centrali della griglia. Colori mk2: `rosso`, `verde`, `blu`, `bianco`, `giallo`, `viola`. Ctrl+C per fermare e spegnere i pad.
