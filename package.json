@@ -9,7 +9,8 @@
     "test:buttons": "node src/test.js buttons",
     "test:faders": "node src/test.js faders",
     "scroll": "node src/scroll.js",
-    "piano": "node src/piano.js"
+    "piano": "node src/piano.js",
+    "wave": "node src/wave.js"
   },
   "repository": {
     "type": "git",

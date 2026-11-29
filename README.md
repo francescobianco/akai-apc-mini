@@ -77,7 +77,40 @@ fila bassa:  C  D  E  F  G  A  B  C       ← tasti bianchi, il Do è rosso
 - **Tasto in basso 7 (REC)** – registra un nuovo loop (sostituisce il precedente), lampeggia durante la registrazione
 - **Tasto in basso 8 (PLAY/STOP)** – chiude la registrazione e la mette in loop; poi ferma / riavvia il loop
 - **Colonna verde a destra** – indicatore di livello: sale a ogni nota e poi ridiscende
+- **Tasto DRUM** (6° della colonna a destra) – alterna pianoforte e batteria sulla griglia; il LED è acceso in modalità batteria. Premilo senza Shift: Shift+Drum cambia la modalità interna del mk2
 
 Il loop registra note, pedale e pitch bend e suona su un campionatore separato, così puoi suonarci sopra dal vivo regolando i due volumi indipendentemente.
 
+### Batteria
+
+In modalità batteria la griglia suona il kit standard General MIDI (47 suoni), una fila per famiglia dal basso verso l'alto:
+
+| Fila | Suoni | Colore |
+| ---- | ----- | ------ |
+| 1 | casse, rullante, rimshot, clap, hi-hat chiuso e aperto | rosso / arancio / blu |
+| 2 | hi-hat a pedale, 6 tom, crash | blu / viola / bianco |
+| 3 | ride, campana, crash, splash, china, tamburello, campanaccio | bianco / ciano |
+| 4–6 | percussioni latine (bongo, conga, timbales, agogo, maracas, guiro, claves, cuica, triangolo…) | ciano |
+
+Il rec-loop registra sia piano sia batteria; ottava, pedale e pitch bend agiscono solo sul piano.
+
 I pad del mk2 non sono sensibili alla velocity, quindi tutte le note hanno la stessa intensità.
+
+## Generatore d'onda (suono solo su macOS)
+
+```sh
+npm run wave
+```
+
+Disegna sulla griglia una forma d'onda che scorre e la suona.
+
+- **Fader 1** – frequenza: da 1/8 a 4 cicli visibili, cioè da 55 Hz a 1760 Hz (1 ciclo = 440 Hz)
+- **Fader 2** – ampiezza (grafica e volume)
+- **Fader 3** – velocità di scorrimento (solo grafica)
+- **Fader 4** – spostamento verticale, al centro l'onda è centrata (solo grafica)
+- **Master** – volume
+- **Colonna a destra** – forma d'onda, dall'alto: sinusoide, quadra, triangolare, dente di sega, dente di sega inverso, impulso 25%, sinusoide raddrizzata, rumore
+- **Tasto in basso 1** – onda disegnata come linea o come area piena
+- **Tasto in basso 2** – audio acceso / spento
+
+Gli helper audio (`src/*-synth.swift`) vengono compilati automaticamente in `build/` al primo avvio.

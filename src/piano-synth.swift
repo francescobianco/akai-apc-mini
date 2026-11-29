@@ -1,6 +1,7 @@
 // Sintetizzatore per src/piano.js: legge comandi da stdin e suona con il
-// banco General MIDI integrato in macOS. Ha due campionatori indipendenti
-// (<src> 0 = suonato dal vivo, 1 = loop), ognuno con il proprio volume.
+// banco General MIDI integrato in macOS. Ha quattro campionatori indipendenti,
+// ognuno con il proprio volume (<src>): 0 = piano dal vivo, 1 = piano del loop,
+// 2 = batteria dal vivo, 3 = batteria del loop.
 //   on <src> <nota> <velocity> | off <src> <nota> | cc <src> <num> <valore>
 //   bend <src> <0..16383> | gain <src> <0..1> | vol <0..1>
 import AVFoundation
@@ -9,7 +10,8 @@ let bank = URL(fileURLWithPath: "/System/Library/Components/CoreAudio.component/
 let program = UInt8(CommandLine.arguments.dropFirst().first ?? "0") ?? 0
 
 let engine = AVAudioEngine()
-let samplers = [AVAudioUnitSampler(), AVAudioUnitSampler()]
+let samplers = (0..<4).map { _ in AVAudioUnitSampler() }
+let percussion: Set<Int> = [2, 3]
 for sampler in samplers {
     engine.attach(sampler)
     engine.connect(sampler, to: engine.mainMixerNode, format: nil)
@@ -17,9 +19,10 @@ for sampler in samplers {
 
 do {
     try engine.start()
-    for sampler in samplers {
-        try sampler.loadSoundBankInstrument(at: bank, program: program,
-                                            bankMSB: 0x79 /* banco melodico GM */,
+    for (i, sampler) in samplers.enumerated() {
+        // 0x79 = banco melodico GM, 0x78 = banco percussioni GM (kit standard).
+        try sampler.loadSoundBankInstrument(at: bank, program: percussion.contains(i) ? 0 : program,
+                                            bankMSB: percussion.contains(i) ? 0x78 : 0x79,
                                             bankLSB: 0)
     }
 } catch {

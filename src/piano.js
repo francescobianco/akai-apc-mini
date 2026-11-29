@@ -12,12 +12,11 @@
 // tasti in basso 1/2 = ottava giù/su, colonna verde a destra = livello,
 // fader 1 = pitch bend (al centro la nota è intonata, su/giù fino a un tono),
 // tasti in basso 7/8 = REC / PLAY-STOP del loop,
-// fader 7 = volume del suonato dal vivo, fader 8 = volume del loop.
+// fader 7 = volume del suonato dal vivo, fader 8 = volume del loop,
+// tasto DRUM (colonna a destra) = alterna pianoforte e batteria sulla griglia.
 
-const { spawn, execFileSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
 const { connect } = require('./apc');
+const { startSwiftHelper } = require('./swift');
 
 const WHITE = [0, 2, 4, 5, 7, 9, 11, 12];
 const BLACK = [null, 1, 3, null, 6, 8, 10, null];
@@ -42,18 +41,24 @@ function faderToBend(v) {
 
 const LIVE = 0; // campionatore del suonato dal vivo
 const LOOP = 1; // campionatore del loop
+const DRUM_VOICES = 2; // i campionatori della batteria sono LIVE + 2 e LOOP + 2
+const voice = (src, drum) => src + (drum ? DRUM_VOICES : 0);
+const DRUM_BUTTON = 5; // indice nella colonna a destra: sul mk2 è il tasto "DRUM"
+
+// Batteria General MIDI: una fila per famiglia, dal basso verso l'alto.
+// Le due file in alto restano spente.
+const DRUM_ROWS = [
+  [[36, 'cassa'], [35, 'cassa'], [38, 'rullante'], [40, 'rullante'], [37, 'rullante'], [39, 'rullante'], [42, 'hihat'], [46, 'hihat']],
+  [[44, 'hihat'], [41, 'tom'], [43, 'tom'], [45, 'tom'], [47, 'tom'], [48, 'tom'], [50, 'tom'], [49, 'piatti']],
+  [[51, 'piatti'], [53, 'piatti'], [59, 'piatti'], [57, 'piatti'], [55, 'piatti'], [52, 'piatti'], [54, 'perc'], [56, 'perc']],
+  [[60, 'perc'], [61, 'perc'], [62, 'perc'], [63, 'perc'], [64, 'perc'], [65, 'perc'], [66, 'perc'], [58, 'perc']],
+  [[67, 'perc'], [68, 'perc'], [69, 'perc'], [70, 'perc'], [71, 'perc'], [72, 'perc'], [73, 'perc'], [74, 'perc']],
+  [[75, 'perc'], [76, 'perc'], [77, 'perc'], [78, 'perc'], [79, 'perc'], [80, 'perc'], [81, 'perc']],
+];
+const DRUM_PADS = DRUM_ROWS.flatMap((row) => [...row, ...new Array(8 - row.length).fill(null)]);
+while (DRUM_PADS.length < 64) DRUM_PADS.push(null);
 const LOOP_MIN_MS = 200; // registrazioni più corte (o senza note) vengono scartate
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-
-const SRC = path.join(__dirname, 'piano-synth.swift');
-const BIN = path.join(__dirname, '..', 'build', 'piano-synth');
-
-function buildSynth() {
-  if (fs.existsSync(BIN) && fs.statSync(BIN).mtimeMs >= fs.statSync(SRC).mtimeMs) return;
-  console.log('Compilo il sintetizzatore (solo la prima volta)...');
-  fs.mkdirSync(path.dirname(BIN), { recursive: true });
-  execFileSync('swiftc', ['-O', SRC, '-o', BIN], { stdio: 'inherit' });
-}
 
 // Offset in semitoni (rispetto a BASE_NOTE + ottava) per ogni pad, o null se il pad è vuoto.
 function layout() {
@@ -70,24 +75,33 @@ function layout() {
 const noteName = (n) => `${NOTE_NAMES[n % 12]}${Math.floor(n / 12) - 1}`;
 
 function main() {
-  if (process.platform !== 'darwin') {
-    console.error('Il pianoforte usa il campionatore di macOS: funziona solo su Mac.');
-    process.exit(2);
-  }
-  buildSynth();
-
   const dev = connect();
   const p = dev.profile;
   const offsets = layout();
   const colors = p.colors;
   const keyColor = (off) => (off % 12 === 0 ? colors.rosso : [1, 3, 6, 8, 10].includes(off % 12) ? colors.blu ?? colors.giallo : colors.bianco ?? colors.giallo);
+  const drumColor = {
+    cassa: colors.rosso,
+    rullante: colors.arancio ?? colors.giallo,
+    hihat: colors.blu ?? colors.giallo,
+    tom: colors.viola ?? colors.rosso,
+    piatti: colors.bianco ?? colors.giallo,
+    perc: colors.ciano ?? colors.giallo,
+  };
 
-  const synth = spawn(BIN, ['0'], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const send = (cmd) => synth.stdin.write(cmd + '\n');
+  const synth = startSwiftHelper('piano-synth', ['0'], () => {
+    paintAll();
+    paintLoopButtons();
+    console.log(`Pianoforte pronto su ${p.name}. Ctrl+C per uscire.`);
+    console.log('  Shift = pedale · Master = volume · Fader 1 = pitch bend · Fader 7/8 = volume live/loop · tasti in basso 1/2 = ottava −/+ · 7 = REC · 8 = PLAY/STOP · DRUM = batteria');
+    status();
+  });
+  const send = synth.send;
 
   let octave = 0; // spostamento in ottave rispetto a BASE_NOTE
-  const held = new Map(); // pad -> nota suonata (per spegnere la nota giusta anche se cambi ottava)
-  const refs = [new Map(), new Map()]; // per sorgente (LIVE/LOOP): nota -> quante volte è tenuta
+  let drumMode = false;
+  const held = new Map(); // pad -> { note, drum } (per spegnere la nota giusta anche se cambi ottava o modo)
+  const refs = [new Map(), new Map(), new Map(), new Map()]; // per campionatore: nota -> quante volte è tenuta
   const gain = [1, 1]; // volume per sorgente (fader 7 e 8)
   let volume = 1;
   let pedal = false;
@@ -97,47 +111,60 @@ function main() {
   // che poi scende piano finché la nota è tenuta (o c'è il pedale) e in fretta dopo.
   let level = 0;
   let litMeter = -1;
+  // Il tasto DRUM mostra il modo attivo, il livello usa gli altri 7 tasti (scene[0] è in alto).
+  const drumButton = p.scene[DRUM_BUTTON];
+  const meterLeds = p.scene.filter((n) => n !== drumButton);
   const meterTimer = setInterval(() => {
     level *= held.size || (playing && playing.notes.size) || pedal ? METER_DECAY_HELD : METER_DECAY_FREE;
-    const lit = Math.min(p.scene.length, Math.round(level * volume * p.scene.length));
+    const lit = Math.min(meterLeds.length, Math.round(level * volume * meterLeds.length));
     if (lit === litMeter) return;
     litMeter = lit;
-    // scene[0] è in alto: si accende dal basso verso l'alto.
-    p.scene.forEach((n, i) => dev.send(p.scene.length - i <= lit ? p.buttonOn(n) : p.buttonOff(n)));
+    meterLeds.forEach((n, i) => dev.send(meterLeds.length - i <= lit ? p.buttonOn(n) : p.buttonOff(n)));
   }, METER_TICK_MS);
 
-  const paintPad = (i, pressed) => {
-    const off = offsets[i];
-    if (off === null) return dev.send(p.padOff(p.pads[i]));
-    const note = BASE_NOTE + octave * 12 + off;
-    dev.send(p.padOn(p.pads[i], pressed || refs[LIVE].get(note) || refs[LOOP].get(note) ? p.pressColor : keyColor(off)));
+  // Nota del pad nel modo attivo, o null se il pad è vuoto.
+  const padNote = (i) => {
+    if (drumMode) return DRUM_PADS[i] ? DRUM_PADS[i][0] : null;
+    return offsets[i] === null ? null : BASE_NOTE + octave * 12 + offsets[i];
+  };
+  const paintPad = (i) => {
+    const note = padNote(i);
+    if (note === null) return dev.send(p.padOff(p.pads[i]));
+    const sounding = refs[voice(LIVE, drumMode)].get(note) || refs[voice(LOOP, drumMode)].get(note);
+    const color = drumMode ? drumColor[DRUM_PADS[i][1]] : keyColor(offsets[i]);
+    dev.send(p.padOn(p.pads[i], sounding ? p.pressColor : color));
   };
   const paintAll = () => {
-    offsets.forEach((_, i) => paintPad(i, false));
-    dev.send(octave < 0 ? p.buttonOn(p.track[0]) : p.buttonOff(p.track[0]));
-    dev.send(octave > 0 ? p.buttonOn(p.track[1]) : p.buttonOff(p.track[1]));
+    p.pads.forEach((_, i) => paintPad(i));
+    dev.send(!drumMode && octave < 0 ? p.buttonOn(p.track[0]) : p.buttonOff(p.track[0]));
+    dev.send(!drumMode && octave > 0 ? p.buttonOn(p.track[1]) : p.buttonOff(p.track[1]));
+    dev.send(drumMode ? p.buttonOn(drumButton) : p.buttonOff(drumButton));
   };
-  // Riaccende tutti i pad che suonano la stessa nota (C compare due volte per coppia di file).
-  const paintNote = (note) =>
-    offsets.forEach((off, i) => off !== null && BASE_NOTE + octave * 12 + off === note && paintPad(i, false));
+  // Riaccende tutti i pad che suonano la stessa nota (nel piano il Do compare due volte per coppia di file).
+  const paintNote = (note, drum) => {
+    if (drum !== drumMode) return;
+    p.pads.forEach((_, i) => padNote(i) === note && paintPad(i));
+  };
 
   // La stessa nota può essere tenuta da più pad (o più volte dal loop): suona finché qualcuno la tiene.
-  const soundOn = (note, src) => {
-    const r = refs[src];
+  const soundOn = (note, src, drum) => {
+    const v = voice(src, drum);
+    const r = refs[v];
     r.set(note, (r.get(note) || 0) + 1);
-    if (r.get(note) === 1) send(`on ${src} ${note} ${VELOCITY}`);
+    if (r.get(note) === 1) send(`on ${v} ${note} ${VELOCITY}`);
     level = Math.min(1, level + METER_KICK * gain[src]);
-    paintNote(note);
+    paintNote(note, drum);
   };
-  const soundOff = (note, src) => {
-    const r = refs[src];
+  const soundOff = (note, src, drum) => {
+    const v = voice(src, drum);
+    const r = refs[v];
     const left = r.get(note) - 1;
     if (left > 0) r.set(note, left);
     else {
       r.delete(note);
-      send(`off ${src} ${note}`);
+      send(`off ${v} ${note}`);
     }
-    paintNote(note);
+    paintNote(note, drum);
   };
 
   // --- rec-loop ---------------------------------------------------------------
@@ -145,11 +172,12 @@ function main() {
   // e la mette in loop; premuto di nuovo ferma o riavvia il loop.
   const REC = p.track[6];
   const PLAY = p.track[7];
-  let recording = null; // { start, events: [{ t, type, value }] }
+  let recording = null; // { start, events: [{ t, type, value, drum }] }
   let loop = null; // { length, events }
-  let playing = null; // { timers, notes: Map nota -> quante volte la tiene il loop }
+  let playing = null; // { timers, notes: Map "drum:nota" -> quante volte la tiene il loop }
 
-  const record = (type, value) => recording && recording.events.push({ t: Date.now() - recording.start, type, value });
+  const record = (type, value, drum = false) =>
+    recording && recording.events.push({ t: Date.now() - recording.start, type, value, drum });
 
   const paintLoopButtons = () => {
     dev.send(recording ? p.buttonBlink(REC) : p.buttonOff(REC));
@@ -160,21 +188,25 @@ function main() {
     recording ? 'REC ●' : playing ? `loop ▶ ${(loop.length / 1000).toFixed(1)}s` : loop ? `loop ■ ${(loop.length / 1000).toFixed(1)}s` : 'loop vuoto';
 
   const releaseLoopNotes = () => {
-    for (const [note, count] of playing.notes) for (let k = 0; k < count; k++) soundOff(note, LOOP);
+    for (const [key, count] of playing.notes) {
+      const [drum, note] = key.split(':');
+      for (let k = 0; k < count; k++) soundOff(Number(note), LOOP, drum === 'true');
+    }
     playing.notes.clear();
   };
 
-  const playEvent = ({ type, value }) => {
+  const playEvent = ({ type, value, drum }) => {
     if (!playing) return;
+    const key = `${drum}:${value}`;
     if (type === 'on') {
-      playing.notes.set(value, (playing.notes.get(value) || 0) + 1);
-      soundOn(value, LOOP);
+      playing.notes.set(key, (playing.notes.get(key) || 0) + 1);
+      soundOn(value, LOOP, drum);
     } else if (type === 'off') {
-      const count = playing.notes.get(value);
+      const count = playing.notes.get(key);
       if (!count) return;
-      if (count > 1) playing.notes.set(value, count - 1);
-      else playing.notes.delete(value);
-      soundOff(value, LOOP);
+      if (count > 1) playing.notes.set(key, count - 1);
+      else playing.notes.delete(key);
+      soundOff(value, LOOP, drum);
     } else if (type === 'pedal') send(`cc ${LOOP} 64 ${value}`);
     else if (type === 'bend') send(`bend ${LOOP} ${value}`);
   };
@@ -211,14 +243,14 @@ function main() {
     // Lo stato iniziale di pedale e bend fa parte del loop; le note già tenute partono subito.
     record('pedal', pedal ? 127 : 0);
     record('bend', bend);
-    for (const note of held.values()) record('on', note);
+    for (const { note, drum } of held.values()) record('on', note, drum);
   };
 
   const finishRecording = () => {
     const length = Date.now() - recording.start;
     const events = recording.events;
     // Le note ancora tenute si chiudono alla fine del giro.
-    for (const note of held.values()) events.push({ t: length, type: 'off', value: note });
+    for (const { note, drum } of held.values()) events.push({ t: length, type: 'off', value: note, drum });
     recording = null;
     if (length >= LOOP_MIN_MS && events.some((e) => e.type === 'on')) loop = { length, events };
   };
@@ -238,25 +270,34 @@ function main() {
     status();
   };
 
-  const status = () =>
-    process.stdout.write(
-      `\r  Ottava: ${octave >= 0 ? '+' : ''}${octave}  (da ${noteName(BASE_NOTE + octave * 12)} a ${noteName(BASE_NOTE + octave * 12 + 48)})   ${loopState()}        `,
-    );
+  const status = () => {
+    const mode = drumMode
+      ? 'Batteria'
+      : `Piano, ottava ${octave >= 0 ? '+' : ''}${octave} (da ${noteName(BASE_NOTE + octave * 12)} a ${noteName(BASE_NOTE + octave * 12 + 48)})`;
+    process.stdout.write(`\r\x1b[K  ${mode}   ${loopState()}`);
+  };
 
   const noteOn = (i) => {
-    const off = offsets[i];
-    if (off === null || held.has(i)) return;
-    const note = BASE_NOTE + octave * 12 + off;
-    held.set(i, note);
-    record('on', note);
-    soundOn(note, LIVE);
+    const note = padNote(i);
+    if (note === null || held.has(i)) return;
+    held.set(i, { note, drum: drumMode });
+    record('on', note, drumMode);
+    soundOn(note, LIVE, drumMode);
   };
   const noteOff = (i) => {
-    const note = held.get(i);
-    if (note === undefined) return;
+    const h = held.get(i);
+    if (!h) return;
     held.delete(i);
-    record('off', note);
-    soundOff(note, LIVE);
+    record('off', h.note, h.drum);
+    soundOff(h.note, LIVE, h.drum);
+  };
+
+  const toggleDrums = () => {
+    // Le note tenute appartengono al modo precedente: si chiudono prima di cambiare griglia.
+    for (const i of [...held.keys()]) noteOff(i);
+    drumMode = !drumMode;
+    paintAll();
+    status();
   };
 
   dev.input.on('message', (_dt, [status_, data1, data2]) => {
@@ -272,7 +313,8 @@ function main() {
     for (const [src, fader] of [[LIVE, p.faders[6]], [LOOP, p.faders[7]]]) {
       if (type !== 0xb0 || data1 !== fader) continue;
       gain[src] = data2 / 127;
-      return send(`gain ${src} ${gain[src].toFixed(3)}`);
+      send(`gain ${voice(src, false)} ${gain[src].toFixed(3)}`);
+      return send(`gain ${voice(src, true)} ${gain[src].toFixed(3)}`);
     }
     if (type === 0xb0 && data1 === p.faders[8]) {
       volume = data2 / 127;
@@ -288,10 +330,11 @@ function main() {
       return send(`cc ${LIVE} 64 ${isOn ? 127 : 0}`);
     }
 
+    if (isOn && data1 === drumButton) return toggleDrums();
     if (isOn && data1 === REC) return onRec();
     if (isOn && data1 === PLAY) return onPlay();
 
-    if (isOn && (data1 === p.track[0] || data1 === p.track[1])) {
+    if (isOn && !drumMode && (data1 === p.track[0] || data1 === p.track[1])) {
       octave = Math.max(-2, Math.min(2, octave + (data1 === p.track[0] ? -1 : 1)));
       paintAll();
       status();
@@ -304,9 +347,8 @@ function main() {
     closing = true;
     clearInterval(meterTimer);
     if (playing) playing.timers.forEach(clearTimeout);
-    send(`cc ${LIVE} 123 0`); // all notes off
-    send(`cc ${LOOP} 123 0`);
-    synth.stdin.end();
+    for (let v = 0; v < refs.length; v++) send(`cc ${v} 123 0`); // all notes off
+    synth.end();
     p.pads.forEach((n) => dev.send(p.padOff(n)));
     [...p.track, ...p.scene].forEach((n) => dev.send(p.buttonOff(n)));
     dev.close();
@@ -314,17 +356,9 @@ function main() {
     process.exit(0);
   };
   process.on('SIGINT', shutdown);
-  synth.on('exit', (code) => {
+  synth.child.on('exit', (code) => {
     if (code) console.error(`\nIl sintetizzatore si è chiuso (codice ${code}).`);
     shutdown();
-  });
-
-  synth.stdout.once('data', () => {
-    paintAll();
-    paintLoopButtons();
-    console.log(`Pianoforte pronto su ${p.name}. Ctrl+C per uscire.`);
-    console.log('  Shift = pedale · Master = volume · Fader 1 = pitch bend · Fader 7/8 = volume live/loop · tasti in basso 1/2 = ottava −/+ · 7 = REC · 8 = PLAY/STOP');
-    status();
   });
 }
 

@@ -18,7 +18,7 @@ const PROFILES = {
     buttonOn: (note) => [0x90, note, 1],
     buttonOff: (note) => [0x90, note, 0],
     buttonBlink: (note) => [0x90, note, 2],
-    colors: { rosso: 5, verde: 21, blu: 45, bianco: 3, giallo: 13, viola: 53 },
+    colors: { rosso: 5, verde: 21, blu: 45, bianco: 3, giallo: 13, viola: 53, arancio: 9, ciano: 37 },
     pressColor: 21,
   },
   mk1: {
