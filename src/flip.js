@@ -14,6 +14,7 @@
 // Shift = reset della partita: stesso disegno, griglia di partenza, mosse a zero
 // (nei livelli a memoria il disegno viene rimostrato).
 //
+// Uso: node src/flip.js [--facile]   (--facile = sempre livello semplice)
 // Da tastiera: [r] reset della partita, [n] salta al prossimo, [q] esci.
 
 const readline = require('readline');
@@ -34,7 +35,12 @@ const LEVELS = [
   { lines: 8, scramble: 6, colors: false, ledHints: false, memoryMs: 3000, slack: 1 },
   { lines: 8, scramble: 7, colors: false, ledHints: false, memoryMs: 2000, slack: 0 },
 ];
-const levelConfig = (level) => LEVELS[Math.min(level, LEVELS.length) - 1];
+// Versione semplice (--facile): pochi tratti, griglia pulita, colori e aiuti sempre accesi,
+// nessun limite di mosse.
+const EASY = { lines: 3, scramble: 0, colors: true, ledHints: true, memoryMs: 0, slack: null };
+const easyMode = process.argv.includes('--facile');
+const levelConfig = (level) =>
+  easyMode ? { ...EASY, lines: 3 + (level % 2) } : LEVELS[Math.min(level, LEVELS.length) - 1];
 
 // Insieme di inversioni come 16 bit: 0–7 colonne, 8–15 righe.
 function randomLines(count) {

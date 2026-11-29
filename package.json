@@ -12,6 +12,7 @@
     "piano": "node src/piano.js",
     "wave": "node src/wave.js",
     "flip": "node src/flip.js",
+    "flip:facile": "node src/flip.js --facile",
     "snake": "node src/snake.js",
     "butterfly": "node src/butterfly.js",
     "ripple": "node src/ripple.js",

@@ -119,6 +119,7 @@ Gli helper audio (`src/*-synth.swift`) vengono compilati automaticamente in `bui
 
 ```sh
 npm run flip
+npm run flip:facile   # versione semplice: sempre 3–4 tratti, griglia pulita, colori e aiuti accesi, mosse illimitate
 ```
 
 Riproduci il disegno in blu tenue usando solo i tasti fuori dalla matrice: ogni tasto in basso inverte una colonna, ogni tasto a destra inverte una riga.
