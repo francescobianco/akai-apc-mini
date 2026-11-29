@@ -14,6 +14,7 @@ const PROFILES = {
     faders: range(0x30, 9),
     // mk2: la velocity è l'indice della palette, il canale (6 = 100%) la luminosità.
     padOn: (note, color) => [0x96, note, color],
+    padOnDim: (note, color) => [0x91, note, color], // 25% di luminosità
     padOff: (note) => [0x90, note, 0],
     buttonOn: (note) => [0x90, note, 1],
     buttonOff: (note) => [0x90, note, 0],

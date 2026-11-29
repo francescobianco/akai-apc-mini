@@ -10,7 +10,8 @@
     "test:faders": "node src/test.js faders",
     "scroll": "node src/scroll.js",
     "piano": "node src/piano.js",
-    "wave": "node src/wave.js"
+    "wave": "node src/wave.js",
+    "flip": "node src/flip.js"
   },
   "repository": {
     "type": "git",

@@ -114,3 +114,28 @@ Disegna sulla griglia una forma d'onda che scorre e la suona.
 - **Tasto in basso 2** – audio acceso / spento
 
 Gli helper audio (`src/*-synth.swift`) vengono compilati automaticamente in `build/` al primo avvio.
+
+## Gioco "Ricalca"
+
+```sh
+npm run flip
+```
+
+Riproduci il disegno in blu tenue usando solo i tasti fuori dalla matrice: ogni tasto in basso inverte una colonna, ogni tasto a destra inverte una riga.
+
+- **verde** = giusto · **rosso** = acceso ma di troppo · **blu tenue** = va ancora acceso
+- **Shift** – reset della partita (stesso disegno, mosse a zero; nei livelli a memoria il disegno viene rimostrato)
+- Da tastiera: `r` reset, `n` prossimo livello, `q` esci
+
+La difficoltà cresce con i livelli:
+
+| Livello | Inversioni | Partenza | Aiuti | Limite mosse |
+| ------- | ---------- | -------- | ----- | ------------ |
+| 1 | 3 | spenta | colori, LED dei tasti | nessuno |
+| 2 | 4 | sporca | colori, LED | minimo + 4 |
+| 3 | 5 | sporca | senza colori (pad accesi bianchi) | minimo + 3 |
+| 4 | 6 | sporca | senza colori né LED | minimo + 2 |
+| 5–7 | 6–8 | sporca | memoria: disegno visibile per 5 / 4 / 3 s | minimo + 2 / + 1 / + 1 |
+| 8+ | 8 | sporca | memoria 2 s | solo il minimo |
+
+Ogni disegno è sempre risolvibile; se finisci le mosse il disegno giusto lampeggia in rosso e riprovi il livello.
