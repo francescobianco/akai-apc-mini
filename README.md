@@ -1,1 +1,45 @@
 # akai-apc-mini
+
+Strumento da terminale per verificare che un **Akai APC mini mk2** (supportato anche il mk1) funzioni: tutti i tasti, tutti i fader e tutti i LED.
+
+## Requisiti
+
+- Node.js 18 o superiore
+- APC mini collegato via USB (macOS, Linux o Windows)
+
+```sh
+npm install
+```
+
+## Uso
+
+```sh
+npm test               # tutte le fasi: LED → tasti → fader
+npm run test:leds      # solo LED
+npm run test:buttons   # solo tasti
+npm run test:faders    # solo fader
+```
+
+Il dispositivo viene rilevato in automatico (porta MIDI `APC mini mk2 Control`, oppure `APC MINI` per il mk1).
+
+In qualsiasi momento: `invio` termina la fase in corso, `q` (o Ctrl+C) esce e spegne i LED.
+
+### Fasi
+
+1. **LED** – tutti i pad si accendono in sequenza con diversi colori, poi uno alla volta, poi i tasti in basso (rossi) e a destra (verdi). Alla fine rispondi `s` / `n`, oppure `r` per ripetere.
+2. **Tasti** – a schermo compare la griglia 8×8 con i tasti laterali e Shift. Ogni tasto premuto viene spuntato e il suo LED si accende, così verifichi anche il LED del singolo pad. La fase termina da sola quando sono stati premuti tutti i 81 tasti.
+3. **Fader** – porta ognuno dei 9 fader fino a 0 e fino a 127. Vengono segnalati anche i salti di valore sospetti (> 16 tra due messaggi consecutivi), utili per individuare fader sporchi o usurati.
+
+Alla fine viene stampato un riepilogo con tutto ciò che non ha risposto; il processo esce con codice `0` se è tutto OK, `1` se ci sono problemi.
+
+## Mappatura MIDI (mk2, canale 1)
+
+| Controllo           | Messaggio       | Valori        |
+| ------------------- | --------------- | ------------- |
+| Pad 8×8             | Note 0–63       | 0 = in basso a sinistra |
+| Tasti in basso      | Note 100–107    | LED rosso     |
+| Tasti a destra      | Note 112–119    | LED verde, 112 in alto |
+| Shift               | Note 122        | nessun LED    |
+| Fader 1–8 + Master  | CC 48–56        | 0–127         |
+
+Per i pad del mk2 la velocity della Note On sceglie il colore dalla palette e il canale MIDI la luminosità (canale 7 = 100%).

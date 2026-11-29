@@ -1,0 +1,26 @@
+{
+  "name": "akai-apc-mini",
+  "version": "1.0.0",
+  "description": "Test di tasti, fader e LED per Akai APC mini / mk2",
+  "main": "src/test.js",
+  "scripts": {
+    "test": "node src/test.js",
+    "test:leds": "node src/test.js leds",
+    "test:buttons": "node src/test.js buttons",
+    "test:faders": "node src/test.js faders"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/francescobianco/akai-apc-mini.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/francescobianco/akai-apc-mini/issues"
+  },
+  "homepage": "https://github.com/francescobianco/akai-apc-mini#readme",
+  "dependencies": {
+    "@julusian/midi": "^3.9.0"
+  },
+  "private": true
+}
