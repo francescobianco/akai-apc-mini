@@ -214,3 +214,33 @@ Ogni fader è un ingrediente grafico e ogni combinazione genera un'immagine dive
 - **Shift** da solo – mix casuale
 
 Il terminale mostra un codice del frame: stessi fader ed effetti = stesso codice.
+
+## Pong
+
+```sh
+npm run pong
+```
+
+Pong per due giocatori: **fader 1** muove la racchetta blu a sinistra, **fader 8 o Master** quella rossa a destra. La pallina accelera a ogni colpo e cambia angolo a seconda del punto della racchetta in cui la prendi. Il punteggio è sui tasti in basso (da sinistra il blu, da destra il rosso): vince chi arriva a 4. **Shift** = nuova partita.
+
+## Pioggia musicale (suono solo su macOS)
+
+```sh
+npm run rain
+```
+
+Dall'alto scendono tessere colorate, una per ogni nota della melodia; ogni colonna è una nota (Do Re Mi Fa Sol La Si Do). Tocca una tessera per suonarla: se le prendi tutte e in ordine, la melodia viene suonata giusta e alla fine riparte da sola come premio. Le tessere prese nelle ultime due file sono "perfette".
+
+- **Tasti a destra** – scegli la melodia: Inno alla gioia, Fra Martino, Brilla brilla stellina, Alba d'oro (originale, stile k-pop), Jingle Bells
+- **Fader 1** – velocità (dalla prossima melodia o dopo Shift) · **Master** – volume · **Shift** – ricomincia
+
+### Canzoni personalizzate
+
+Copia `songs.example.json` in `songs.json` e aggiungi le tue melodie (fino a 8 in tutto con quelle incluse). `songs.json` è escluso da git.
+
+```json
+[{ "name": "La mia canzone", "bpm": 70, "notes": "4 4 5 4 2:2 2 3 4", "scale": [57, 60, 62, 64, 65, 67, 69, 72] }]
+```
+
+- `notes`: `colonna:durata` separati da spazi; colonna 0–7 da sinistra, durata in battiti (default 1)
+- `scale` (facoltativa): le 8 note MIDI delle colonne, da sinistra; senza, le colonne vanno da Do4 a Do5

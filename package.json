@@ -16,7 +16,9 @@
     "butterfly": "node src/butterfly.js",
     "ripple": "node src/ripple.js",
     "face": "node src/face.js",
-    "frames": "node src/frames.js"
+    "frames": "node src/frames.js",
+    "pong": "node src/pong.js",
+    "rain": "node src/rain.js"
   },
   "repository": {
     "type": "git",
