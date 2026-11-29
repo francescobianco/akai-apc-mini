@@ -64,7 +64,7 @@ function main() {
     // rows[0] è la fila in alto, il pad 0 è in basso a sinistra.
     const cells = [];
     rows.forEach((row, r) => [...row].forEach((ch, x) => cells.push([(7 - r) * 8 + x, ch])));
-    if (p.padsRgb) return dev.send(p.padsRgb(cells.map(([pad, ch]) => [p.pads[pad], RGB[ch]])));
+    if (p.padsRgb) return p.padsRgb(cells.map(([pad, ch]) => [p.pads[pad], RGB[ch]])).forEach((m) => dev.send(m));
     for (const [pad, ch] of cells) dev.send(ch === '.' ? p.padOff(p.pads[pad]) : p.padOn(p.pads[pad], PALETTE[ch]));
   };
 

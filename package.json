@@ -13,7 +13,9 @@
     "wave": "node src/wave.js",
     "flip": "node src/flip.js",
     "snake": "node src/snake.js",
-    "butterfly": "node src/butterfly.js"
+    "butterfly": "node src/butterfly.js",
+    "ripple": "node src/ripple.js",
+    "face": "node src/face.js"
   },
   "repository": {
     "type": "git",

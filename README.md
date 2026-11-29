@@ -156,3 +156,35 @@ node src/butterfly.js --speed 250   # battito più lento (ms per fotogramma)
 ```
 
 Una farfalla rosa che sbatte le ali. Sul mk2 usa colori RGB personalizzati via SysEx, sul mk1 i colori della palette.
+
+## Stagno
+
+```sh
+npm run ripple
+```
+
+Tocca un pad: da lì partono cerchi concentrici rosa e viola che si allargano su tutta la griglia e svaniscono. Più tocchi si sommano. Sul mk2 usa colori RGB, sul mk1 la palette.
+
+> Nota tecnica: i colori RGB del mk2 vengono inviati con un SysEx per fila (8 pad); un unico SysEx per tutti i 64 pad aggiorna solo una parte della griglia.
+
+## Faccina
+
+```sh
+npm run face
+```
+
+Una faccina che si modifica con i fader (solo mk2, usa colori RGB):
+
+| Fader | Elemento |
+| ----- | -------- |
+| 1 | bocca: triste … neutra … felice |
+| 2 | bocca chiusa … spalancata |
+| 3 | sopracciglia: preoccupate … nessuna … arrabbiate |
+| 4 | occhi: chiusi … normali … sbarrati |
+| 5 | sguardo: sinistra … centro … destra |
+| 6 | colore della faccia |
+| 7 | guance rosse |
+| 8 | colore di occhi e bocca (neri … colorati) |
+| Master | luminosità |
+
+Tasti in basso: espressioni pronte (felice, triste, arrabbiato, sorpreso, assonnato, innamorato, perplesso, casuale). Shift = faccia casuale. Il terminale dà un nome all'espressione che hai creato.
