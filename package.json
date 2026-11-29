@@ -8,7 +8,8 @@
     "test:leds": "node src/test.js leds",
     "test:buttons": "node src/test.js buttons",
     "test:faders": "node src/test.js faders",
-    "scroll": "node src/scroll.js"
+    "scroll": "node src/scroll.js",
+    "piano": "node src/piano.js"
   },
   "repository": {
     "type": "git",

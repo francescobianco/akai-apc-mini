@@ -52,3 +52,24 @@ node src/scroll.js CIAO --speed 150 --color verde
 ```
 
 Il testo (font alto 5 pad) scorre sulle 5 file centrali della griglia. Colori mk2: `rosso`, `verde`, `blu`, `bianco`, `giallo`, `viola`. Ctrl+C per fermare e spegnere i pad.
+
+## Pianoforte (solo macOS)
+
+```sh
+npm run piano
+```
+
+Suona con il pianoforte General MIDI integrato in macOS. Al primo avvio viene compilato un piccolo helper Swift (`build/piano-synth`, serve `swiftc`, incluso negli Xcode Command Line Tools).
+
+La griglia è divisa in 4 coppie di file, una per ottava, disposte come una tastiera vera (la coppia in basso è la più grave, da C2 a C6):
+
+```
+fila alta:   ·  C# D#  ·  F# G# A#  ·     ← tasti neri (blu)
+fila bassa:  C  D  E  F  G  A  B  C       ← tasti bianchi, il Do è rosso
+```
+
+- **Shift** – pedale di risonanza (tienilo premuto)
+- **Master** – volume
+- **Tasti in basso 1 / 2** – ottava giù / su (±2), il LED si accende quando sei spostato
+
+I pad del mk2 non sono sensibili alla velocity, quindi tutte le note hanno la stessa intensità.
